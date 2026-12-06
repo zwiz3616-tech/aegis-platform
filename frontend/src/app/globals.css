@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #0b1220;
+  color: #e7ecf7;
+}
+
+.aegis-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+.aegis-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #243456;
+  border-radius: 8px;
+}
+
+.input {
+  @apply rounded-md border border-surface-border bg-surface-raised px-3 py-2 text-sm text-ink-primary outline-none;
+}
+.input:focus {
+  @apply border-accent-blue;
+}
