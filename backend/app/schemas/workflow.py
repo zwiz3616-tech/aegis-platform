@@ -18,6 +18,11 @@ class WorkflowOut(BaseModel):
         from_attributes = True
 
 
+class WorkflowDetailOut(WorkflowOut):
+    definition: dict
+    version: int
+
+
 class WorkflowExecuteRequest(BaseModel):
     input_context: dict = {}
 

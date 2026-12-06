@@ -59,17 +59,24 @@ Last updated: 2026-12-06
 | 4 | Operations Intelligence | **Working** — KPIs/tasks/incidents + rule-based exception engine |
 | 5 | Corporate Knowledge (RAG) | **Working with caveats above** (non-semantic fallback embeddings, Python-side similarity instead of pgvector) |
 | 6 | AI Agent Studio | **Code complete, needs API key** — CRUD, publish/disable, bounded runtime with step/time limits, 2 seeded example agents |
-| 7 | Workflow Automation | **Working** — sequential engine with 6 implemented step types (trigger, condition, transform, approval, notification, output); no drag-and-drop visual canvas was built (API/schema is ready for one) |
+| 7 | Workflow Automation | **Working** — sequential engine with 6 implemented step types (trigger, condition, transform, approval, notification, output); React Flow drag-and-drop visual editor (create/wire/save/activate/run), verified end-to-end including an approval gate pausing and resuming a run |
 | 8 | Risk & Compliance | **Working** — risk register with deterministic scoring, compliance tasks |
 | 9 | Reports & Analytics | **Working** — templates, CSV/PDF export (download verified via blob fetch with auth) |
 | 10 | AI Governance | **Working** — usage-by-model, audit log, agent/workflow execution views, all tenant-scoped |
 
 ## Known gaps / honest limitations
-- **No Playwright end-to-end test suite** was written in this session —
-  backend has pytest coverage (auth, tenant isolation); frontend has a
-  clean strict-TypeScript build but no automated browser tests yet.
-- **No drag-and-drop visual workflow editor UI** — the engine, schema, and
-  API are ready for one; the Workflows page currently lists workflows only.
+- **Playwright end-to-end test suite** now covers auth (login/logout/wrong
+  password/unauthenticated redirect), all 13 primary nav pages, seeded
+  AI Agent Studio and Risk data, the AI chat honest-error path, and a full
+  workflow-editor flow (create → wire nodes with edges → configure →
+  save → activate → run → pause on approval). 9/9 passing as of this
+  session. Backend also has pytest coverage (auth, tenant isolation).
+- **Visual workflow editor** is a React Flow canvas (`/workflows/new`,
+  `/workflows/{id}`) with a custom node renderer, an "Add step" palette,
+  a per-step config panel, and bidirectional JSON mapping to/from the
+  backend's `{nodes, edges}` schema. Any step type outside the 6
+  implemented ones renders with a dashed border and a "not executable"
+  badge rather than claiming it would run.
 - **Integrations module** ships the adapter framework and a real "test
   connection" for generic REST integrations only; no third-party
   credentials are configured, so every integration honestly shows

@@ -13,6 +13,7 @@ from app.schemas.workflow import (
     ApprovalDecisionRequest,
     ApprovalOut,
     WorkflowCreate,
+    WorkflowDetailOut,
     WorkflowExecuteRequest,
     WorkflowExecutionOut,
     WorkflowOut,
@@ -81,6 +82,35 @@ async def _current_version(db: AsyncSession, workflow_id: uuid.UUID) -> Workflow
     if version is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No current workflow version")
     return version
+
+
+@router.get("/workflows/{workflow_id}", response_model=WorkflowDetailOut)
+async def get_workflow(
+    workflow_id: uuid.UUID,
+    ctx: RequestContext = Depends(require_permission("workflows.read")),
+    db: AsyncSession = Depends(get_db),
+):
+    workflow = await WorkflowRepo(db, ctx.organization_id).get(workflow_id)
+    if workflow is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Workflow not found")
+    version = await _current_version(db, workflow_id)
+    return WorkflowDetailOut(
+        id=workflow.id, name=workflow.name, status=workflow.status, definition=version.definition, version=version.version
+    )
+
+
+@router.post("/workflows/{workflow_id}/activate", response_model=WorkflowOut)
+async def activate_workflow(
+    workflow_id: uuid.UUID,
+    ctx: RequestContext = Depends(require_permission("workflows.write")),
+    db: AsyncSession = Depends(get_db),
+):
+    workflow = await WorkflowRepo(db, ctx.organization_id).get(workflow_id)
+    if workflow is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Workflow not found")
+    workflow.status = "active"
+    await db.commit()
+    return workflow
 
 
 @router.post("/workflows/{workflow_id}/execute", response_model=WorkflowExecutionOut)
