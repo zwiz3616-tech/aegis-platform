@@ -11,6 +11,8 @@ import asyncio
 import random
 from datetime import date, datetime, timedelta, timezone
 
+from sqlalchemy import select
+
 from app.core.db import AsyncSessionLocal
 from app.core.security import hash_password
 from app.models.agent import Agent, AgentTool
@@ -47,6 +49,11 @@ async def seed_global_report_templates(db):
 
 async def seed() -> None:
     async with AsyncSessionLocal() as db:
+        existing = await db.scalar(select(Organization).where(Organization.slug == "aegis-demo"))
+        if existing is not None:
+            print("Demo organization 'aegis-demo' already exists, skipping seed.")
+            return
+
         org = Organization(name="AEGIS Demo Enterprises", slug="aegis-demo", is_demo=True)
         db.add(org)
         await db.flush()
